@@ -1,0 +1,80 @@
+<view class="page">
+  <view class="toolbar">
+    <button wx:if="{{sortMode && items.length}}" class="plain-tool" bindtap="toggleSelectAll">
+      {{selectedCount == items.length ? '取消全选' : '全选'}}
+    </button>
+    <view wx:else class="toolbar-spacer"></view>
+
+    <view class="toolbar-actions">
+      <button wx:if="{{items.length}}" class="tool-button" bindtap="toggleSortMode">
+        {{sortMode ? '完成' : '排序'}}
+      </button>
+      <button class="icon-tool" bindtap="goImport">导入</button>
+      <button class="icon-tool primary-tool" bindtap="addItem">+</button>
+    </view>
+  </view>
+
+  <scroll-view class="content" scroll-y enhanced show-scrollbar="{{false}}">
+    <view wx:if="{{viewItems.length == 0}}" class="empty-state">
+      <view class="empty-title">还没有物品</view>
+      <view class="empty-copy">点击右下角 + 添加，也可以批量导入。</view>
+      <button class="primary-button" bindtap="addItem">添加物品</button>
+    </view>
+
+    <view wx:else class="item-list">
+      <view wx:for="{{viewItems}}" wx:key="id" class="item-row">
+        <view
+          wx:if="{{sortMode}}"
+          class="select-mark {{item.selected ? 'select-mark-on' : ''}}"
+          data-id="{{item.id}}"
+          catchtap="toggleSelection"
+        >
+          {{item.selected ? '✓' : ''}}
+        </view>
+
+        <view class="item-main" data-id="{{item.id}}" bindtap="handleItemTap">
+          <view class="item-name">{{item.name}}</view>
+          <view wx:if="{{item.quantity > 0}}" class="item-sub">已登记 {{item.quantity}}</view>
+        </view>
+
+        <block wx:if="{{sortMode}}">
+          <view class="sort-controls">
+            <button
+              class="sort-button"
+              disabled="{{item.isFirst}}"
+              data-id="{{item.id}}"
+              data-direction="up"
+              catchtap="moveItem"
+            >
+              ↑
+            </button>
+            <button
+              class="sort-button"
+              disabled="{{item.isLast}}"
+              data-id="{{item.id}}"
+              data-direction="down"
+              catchtap="moveItem"
+            >
+              ↓
+            </button>
+          </view>
+        </block>
+
+        <block wx:else>
+          <button class="edit-pill" data-id="{{item.id}}" catchtap="renameItem">修改</button>
+          <button class="delete-pill" data-id="{{item.id}}" catchtap="deleteItem">删除</button>
+        </block>
+      </view>
+
+      <view class="list-footer">
+        {{sortMode ? '点击左侧圆圈可多选；用右侧箭头调整展示顺序。' : '点击物品或“修改”可改名，点击“删除”可移除。'}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{sortMode && selectedCount > 0}}" class="bottom-bar">
+    <button class="batch-delete" bindtap="batchDelete">删除选中（{{selectedCount}}）</button>
+  </view>
+
+  <button wx:if="{{!sortMode}}" class="fab-add" bindtap="addItem">+</button>
+</view>

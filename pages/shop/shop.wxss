@@ -1,0 +1,111 @@
+page {
+  min-height: 100%;
+  background: #f4f5f7;
+  color: #17181a;
+}
+
+button::after {
+  border: 0;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 20rpx 20rpx 150rpx;
+  box-sizing: border-box;
+  background: #f4f5f7;
+}
+
+.form-card {
+  overflow: hidden;
+  border-radius: 16rpx;
+  background: #ffffff;
+  border: 1rpx solid #e4e8ef;
+}
+
+.form-row {
+  min-height: 104rpx;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 18rpx 20rpx;
+  box-sizing: border-box;
+  border-bottom: 1rpx solid #edf0f5;
+}
+
+.form-row:last-child {
+  border-bottom: 0;
+}
+
+.row-icon {
+  flex: 0 0 54rpx;
+  width: 54rpx;
+  height: 54rpx;
+  line-height: 54rpx;
+  border-radius: 14rpx;
+  color: #ffffff;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 900;
+}
+
+.blue {
+  background: #2275d7;
+}
+
+.green {
+  background: #138a43;
+}
+
+.orange {
+  background: #d88417;
+}
+
+.red {
+  background: #d33a32;
+}
+
+.row-label {
+  flex: 0 0 132rpx;
+  color: #293241;
+  font-size: 30rpx;
+  line-height: 42rpx;
+  font-weight: 700;
+}
+
+.row-input {
+  flex: 1;
+  min-width: 0;
+  color: #17181a;
+  font-size: 30rpx;
+  line-height: 42rpx;
+  text-align: right;
+}
+
+.hint {
+  padding: 18rpx 8rpx;
+  color: #697380;
+  font-size: 24rpx;
+  line-height: 36rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1rpx solid #dfe3ea;
+}
+
+.save-button {
+  width: 100%;
+  height: 82rpx;
+  line-height: 82rpx;
+  border-radius: 41rpx;
+  background: #002fa7;
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 800;
+}

@@ -1,0 +1,141 @@
+<view class="page">
+  <view class="topbar">
+    <view class="top-side"></view>
+
+    <view class="segmented" aria-role="tablist">
+      <view
+        class="segment {{page == 'count' ? 'segment-active' : ''}}"
+        data-page="count"
+        bindtap="switchPage"
+      >
+        登记
+      </view>
+      <view
+        class="segment {{page == 'summary' ? 'segment-active' : ''}}"
+        data-page="summary"
+        bindtap="switchPage"
+      >
+        清单
+      </view>
+    </view>
+
+    <view class="top-side top-side-right">
+      <button wx:if="{{page == 'count'}}" class="top-action" bindtap="openCountMenu">管理</button>
+      <button wx:else class="top-action top-action-blue" bindtap="openShareMenu">分享</button>
+    </view>
+  </view>
+
+  <scroll-view class="content" scroll-y enhanced show-scrollbar="{{false}}">
+    <block wx:if="{{page == 'count'}}">
+      <view wx:if="{{items.length == 0}}" class="empty-state">
+        <view class="empty-icon">□</view>
+        <view class="empty-title">还没有物品</view>
+        <view class="empty-copy">先添加常用物品，再回来登记数量。</view>
+        <button class="primary-button" bindtap="goItems">添加物品</button>
+      </view>
+
+      <view wx:else class="count-list">
+        <view wx:for="{{items}}" wx:key="id" class="count-row">
+          <view class="count-name {{item.quantity > 0 ? 'count-name-active' : ''}}">
+            {{item.name}}
+          </view>
+          <button
+            class="step-button step-muted"
+            data-id="{{item.id}}"
+            disabled="{{item.quantity <= 0}}"
+            bindtap="decrease"
+          >
+            −
+          </button>
+          <input
+            class="quantity-input {{item.quantity > 0 ? 'quantity-active' : ''}}"
+            type="number"
+            value="{{item.quantity}}"
+            data-id="{{item.id}}"
+            bindinput="onQuantityInput"
+            maxlength="5"
+          />
+          <button class="step-button step-primary" data-id="{{item.id}}" bindtap="increase">+</button>
+        </view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="receipt-wrap" bindtap="previewReceipt">
+        <view class="receipt-edge receipt-edge-top"></view>
+        <view class="receipt-paper">
+          <view wx:if="{{shop.name}}" class="shop-name">{{shop.name}}</view>
+
+          <view class="receipt-title" catchtap="renameTitle">
+            <text>** {{summaryTitle}} **</text>
+            <text class="title-edit">✎</text>
+          </view>
+
+          <view class="receipt-date">{{dateText}}</view>
+          <view class="dash dash-accent"></view>
+
+          <view class="receipt-head">
+            <text>品名</text>
+            <text>数量</text>
+          </view>
+          <view class="dash"></view>
+
+          <view wx:if="{{summaryItems.length == 0}}" class="summary-empty">
+            还没有已登记物品
+          </view>
+
+          <view wx:else class="summary-list">
+            <view
+              wx:for="{{summaryItems}}"
+              wx:key="id"
+              class="summary-row {{item.rowAlt ? 'summary-row-alt' : ''}}"
+            >
+              <view class="summary-item-name">
+                <text class="summary-index">{{item.displayIndex}}</text>
+                <text class="summary-name-text">{{item.name}}</text>
+              </view>
+              <view class="summary-qty">x{{item.quantity}}</view>
+            </view>
+          </view>
+
+          <view class="dash dash-accent"></view>
+          <view class="total-row">
+            <text>合计</text>
+            <text class="total-count">{{summaryItems.length}} 种</text>
+          </view>
+
+          <block wx:if="{{shop.contact || shop.phone || shop.address}}">
+            <view class="dash"></view>
+            <view class="contact-title">— 联系方式 —</view>
+            <view wx:if="{{shop.contact}}" class="contact-line">姓名：{{shop.contact}}</view>
+            <view wx:if="{{shop.phone}}" class="contact-line contact-phone">电话：{{shop.phone}}</view>
+            <view wx:if="{{shop.address}}" class="contact-line">地址：{{shop.address}}</view>
+          </block>
+
+          <view class="dash"></view>
+          <view class="thanks">—— 谢谢惠顾 ——</view>
+          <view class="business">商务合作 · 软件开发 · 技术咨询</view>
+          <view class="business">wangjie7629@163.com</view>
+        </view>
+        <view class="receipt-edge receipt-edge-bottom"></view>
+      </view>
+
+      <view class="summary-hint">保存的图片或复制的清单，可直接发送到微信</view>
+    </block>
+  </scroll-view>
+
+  <view wx:if="{{showPreview}}" class="preview-layer" bindtap="closePreview">
+    <view class="preview-title">{{summaryTitle}}</view>
+    <scroll-view class="preview-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+      <image class="preview-image" src="{{previewImagePath}}" mode="widthFix" catchtap="noop" />
+    </scroll-view>
+    <view class="preview-tip">单击空白处关闭</view>
+  </view>
+
+  <canvas
+    id="receiptCanvas"
+    type="2d"
+    class="receipt-canvas"
+    style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"
+  ></canvas>
+</view>

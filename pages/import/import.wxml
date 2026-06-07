@@ -1,0 +1,45 @@
+<view class="page">
+  <scroll-view class="content" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="section">
+      <view class="section-title">粘贴或输入</view>
+      <textarea
+        class="editor"
+        value="{{inputText}}"
+        bindinput="onInput"
+        maxlength="-1"
+        placeholder="在这里粘贴或输入物品名字，用逗号隔开&#10;例如：椅子,桌子,杯子,碗,筷子"
+      />
+      <view class="section-foot">支持中文“，”或英文“,”分隔，也可以换行分隔。</view>
+    </view>
+
+    <view wx:if="{{newNames.length}}" class="section">
+      <view class="section-title">将导入 {{newNames.length}} 个新物品</view>
+      <view wx:for="{{newNames}}" wx:key="*this" class="preview-row good-row">
+        <text class="mark">✓</text>
+        <text>{{item}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{alreadyExists.length}}" class="section">
+      <view class="section-title">将跳过 {{alreadyExists.length}} 个（已存在）</view>
+      <view wx:for="{{alreadyExists}}" wx:key="*this" class="preview-row warn-row">
+        <text class="mark">!</text>
+        <text>{{item}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{duplicatesInInput.length}}" class="section">
+      <view class="section-title">将跳过 {{duplicatesInInput.length}} 个（输入里重复）</view>
+      <view wx:for="{{duplicatesInInput}}" wx:key="*this" class="preview-row muted-row">
+        <text class="mark">×</text>
+        <text>{{item}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <button class="import-button" disabled="{{newNames.length == 0}}" bindtap="importItems">
+      导入 {{newNames.length}} 个
+    </button>
+  </view>
+</view>
