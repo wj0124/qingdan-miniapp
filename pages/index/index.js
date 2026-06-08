@@ -21,8 +21,13 @@ function systemInfo() {
 Page({
   data: {
     page: 'count',
+    navBarHeight: 88,
+    navContentTop: 44,
+    navContentHeight: 44,
+    navRightInset: 108,
     items: [],
     summaryItems: [],
+    canReset: false,
     shop: {},
     summaryTitle: '物品清单',
     generatedAt: Date.now(),
@@ -30,13 +35,36 @@ Page({
     summaryText: '',
     canvasWidth: 375,
     canvasHeight: 1200,
-    previewImagePath: '',
-    showPreview: false,
+    showManageSheet: false,
     saving: false,
   },
 
   onLoad() {
+    this.setupNavigationBar()
     this.refreshData()
+  },
+
+  setupNavigationBar() {
+    const info = systemInfo()
+    const statusBarHeight = info.statusBarHeight || 20
+    let navContentTop = statusBarHeight
+    let navContentHeight = 44
+    let navRightInset = 108
+
+    if (wx.getMenuButtonBoundingClientRect) {
+      const menu = wx.getMenuButtonBoundingClientRect()
+      navContentTop = menu.top
+      navContentHeight = menu.height
+      navRightInset = Math.max(96, info.windowWidth - menu.left + 8)
+    }
+
+    const navBarHeight = navContentTop + navContentHeight + 8
+    this.setData({
+      navBarHeight,
+      navContentTop,
+      navContentHeight,
+      navRightInset,
+    })
   },
 
   onShow() {
@@ -65,6 +93,7 @@ Page({
       items,
       shop,
       summaryItems,
+      canReset: items.some((item) => item.quantity > 0),
       summaryTitle,
       generatedAt,
       dateText,
@@ -81,25 +110,27 @@ Page({
   },
 
   openCountMenu() {
-    const itemList = ['物品管理', '店铺信息']
-    const canReset = this.data.items.some((item) => item.quantity > 0)
-    if (this.data.items.length && canReset) {
-      itemList.push('重新开始')
-    }
+    this.setData({ showManageSheet: true })
+  },
 
-    wx.showActionSheet({
-      itemList,
-      success: ({ tapIndex }) => {
-        const action = itemList[tapIndex]
-        if (action === '物品管理') {
-          wx.navigateTo({ url: '/pages/items/items' })
-        } else if (action === '店铺信息') {
-          wx.navigateTo({ url: '/pages/shop/shop' })
-        } else if (action === '重新开始') {
-          this.confirmReset()
-        }
-      },
-    })
+  closeManageSheet() {
+    this.setData({ showManageSheet: false })
+  },
+
+  manageGoItems() {
+    this.closeManageSheet()
+    wx.navigateTo({ url: '/pages/items/items' })
+  },
+
+  manageGoShop() {
+    this.closeManageSheet()
+    wx.navigateTo({ url: '/pages/shop/shop' })
+  },
+
+  manageReset() {
+    if (!this.data.canReset) return
+    this.closeManageSheet()
+    this.confirmReset()
   },
 
   goItems() {
@@ -200,25 +231,34 @@ Page({
     })
   },
 
-  previewReceipt() {
-    if (!this.data.summaryItems.length) return
-    wx.showLoading({ title: '生成中' })
+  noop() {},
+
+  shareReceiptImage() {
+    if (!this.data.summaryItems.length) {
+      wx.showToast({ title: '暂无清单', icon: 'none' })
+      return
+    }
+
+    if (!wx.showShareImageMenu) {
+      wx.showToast({ title: '当前微信版本不支持', icon: 'none' })
+      return
+    }
+
+    if (this.data.saving) return
+    this.setData({ saving: true })
     this.generateReceiptImage()
       .then((path) => {
-        wx.hideLoading()
-        this.setData({ previewImagePath: path, showPreview: true })
+        wx.showShareImageMenu({
+          path,
+          complete: () => {
+            this.setData({ saving: false })
+          },
+        })
       })
-      .catch((error) => {
-        wx.hideLoading()
-        wx.showToast({ title: error.message || '生成失败', icon: 'none' })
+      .catch(() => {
+        this.setData({ saving: false })
       })
   },
-
-  closePreview() {
-    this.setData({ showPreview: false })
-  },
-
-  noop() {},
 
   saveReceiptImage() {
     if (this.data.saving) return

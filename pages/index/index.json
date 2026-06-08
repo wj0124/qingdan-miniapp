@@ -1,4 +1,4 @@
 {
-  "navigationBarTitleText": "礼事清单",
+  "navigationStyle": "custom",
   "usingComponents": {}
 }

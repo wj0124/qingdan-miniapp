@@ -1,11 +1,22 @@
 const { loadItems, makeId, saveItems } = require('../../utils/storage')
 
+function systemInfo() {
+  if (wx.getWindowInfo) {
+    return wx.getWindowInfo()
+  }
+  return wx.getSystemInfoSync()
+}
+
 function trimName(value) {
   return String(value || '').trim()
 }
 
 Page({
   data: {
+    navBarHeight: 88,
+    navContentTop: 44,
+    navContentHeight: 44,
+    navRightInset: 108,
     items: [],
     viewItems: [],
     sortMode: false,
@@ -13,8 +24,38 @@ Page({
     selectedCount: 0,
   },
 
+  onLoad() {
+    this.setupNavigationBar()
+  },
+
   onShow() {
     this.refreshItems()
+  },
+
+  setupNavigationBar() {
+    const info = systemInfo()
+    const statusBarHeight = info.statusBarHeight || 20
+    let navContentTop = statusBarHeight
+    let navContentHeight = 44
+    let navRightInset = 108
+
+    if (wx.getMenuButtonBoundingClientRect) {
+      const menu = wx.getMenuButtonBoundingClientRect()
+      navContentTop = menu.top
+      navContentHeight = menu.height
+      navRightInset = Math.max(96, info.windowWidth - menu.left + 8)
+    }
+
+    this.setData({
+      navBarHeight: navContentTop + navContentHeight + 8,
+      navContentTop,
+      navContentHeight,
+      navRightInset,
+    })
+  },
+
+  goBack() {
+    wx.navigateBack()
   },
 
   refreshItems() {

@@ -1,31 +1,62 @@
 <view class="page">
-  <view class="topbar">
-    <view class="top-side"></view>
-
-    <view class="segmented" aria-role="tablist">
-      <view
-        class="segment {{page == 'count' ? 'segment-active' : ''}}"
-        data-page="count"
-        bindtap="switchPage"
-      >
-        登记
+  <view
+    class="topbar"
+    style="height: {{navBarHeight}}px; padding-top: {{navContentTop}}px;"
+  >
+    <view class="nav-main-row" style="height: {{navContentHeight}}px; padding-right: {{navRightInset}}px;">
+      <view class="nav-tabs" aria-role="tablist">
+        <view
+          class="nav-tab {{page == 'count' ? 'nav-tab-active' : ''}}"
+          data-page="count"
+          bindtap="switchPage"
+        >
+          <text>登记</text>
+          <view class="nav-tab-line"></view>
+        </view>
+        <view
+          class="nav-tab {{page == 'summary' ? 'nav-tab-active' : ''}}"
+          data-page="summary"
+          bindtap="switchPage"
+        >
+          <text>清单</text>
+          <view class="nav-tab-line"></view>
+        </view>
       </view>
-      <view
-        class="segment {{page == 'summary' ? 'segment-active' : ''}}"
-        data-page="summary"
-        bindtap="switchPage"
-      >
-        清单
-      </view>
-    </view>
 
-    <view class="top-side top-side-right">
-      <button wx:if="{{page == 'count'}}" class="top-action" bindtap="openCountMenu">管理</button>
-      <button wx:else class="top-action top-action-blue" bindtap="openShareMenu">分享</button>
+      <button
+        wx:if="{{page == 'count'}}"
+        class="nav-more"
+        style="height: {{navContentHeight}}px; line-height: {{navContentHeight}}px;"
+        bindtap="openCountMenu"
+      >
+        <text>管理</text>
+      </button>
+      <view wx:else class="nav-summary-actions" style="height: {{navContentHeight}}px;">
+        <button
+          class="nav-more nav-small-action"
+          style="height: {{navContentHeight}}px; line-height: {{navContentHeight}}px;"
+          bindtap="copySummaryText"
+        >
+          <text>复制</text>
+        </button>
+        <button
+          class="nav-more nav-small-action"
+          style="height: {{navContentHeight}}px; line-height: {{navContentHeight}}px;"
+          bindtap="shareReceiptImage"
+        >
+          <text>分享</text>
+        </button>
+      </view>
     </view>
   </view>
 
-  <scroll-view class="content" scroll-y enhanced show-scrollbar="{{false}}">
+  <scroll-view
+    class="content"
+    style="height: calc(100vh - {{navBarHeight}}px); margin-top: {{navBarHeight}}px;"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+  >
     <block wx:if="{{page == 'count'}}">
       <view wx:if="{{items.length == 0}}" class="empty-state">
         <view class="empty-icon">□</view>
@@ -61,7 +92,7 @@
     </block>
 
     <block wx:else>
-      <view class="receipt-wrap" bindtap="previewReceipt">
+      <view class="receipt-wrap">
         <view class="receipt-edge receipt-edge-top"></view>
         <view class="receipt-paper">
           <view wx:if="{{shop.name}}" class="shop-name">{{shop.name}}</view>
@@ -119,17 +150,28 @@
         </view>
         <view class="receipt-edge receipt-edge-bottom"></view>
       </view>
-
-      <view class="summary-hint">保存的图片或复制的清单，可直接发送到微信</view>
     </block>
   </scroll-view>
 
-  <view wx:if="{{showPreview}}" class="preview-layer" bindtap="closePreview">
-    <view class="preview-title">{{summaryTitle}}</view>
-    <scroll-view class="preview-scroll" scroll-y enhanced show-scrollbar="{{false}}">
-      <image class="preview-image" src="{{previewImagePath}}" mode="widthFix" catchtap="noop" />
-    </scroll-view>
-    <view class="preview-tip">单击空白处关闭</view>
+  <view wx:if="{{page == 'summary'}}" class="summary-hint-fixed">
+    复制文本或分享图片，可直接发送到微信
+  </view>
+
+  <view wx:if="{{showManageSheet}}" class="manage-sheet-mask" bindtap="closeManageSheet" catchtouchmove="noop">
+    <view class="manage-sheet" catchtap="noop">
+      <view class="manage-sheet-group">
+        <view class="manage-sheet-item" bindtap="manageGoItems">物品管理</view>
+        <view class="manage-sheet-item" bindtap="manageGoShop">店铺信息</view>
+        <view
+          wx:if="{{canReset}}"
+          class="manage-sheet-item manage-sheet-danger"
+          bindtap="manageReset"
+        >
+          重新开始
+        </view>
+      </view>
+      <view class="manage-sheet-cancel" bindtap="closeManageSheet">取消</view>
+    </view>
   </view>
 
   <canvas

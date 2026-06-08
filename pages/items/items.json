@@ -1,4 +1,4 @@
 {
-  "navigationBarTitleText": "物品管理",
+  "navigationStyle": "custom",
   "usingComponents": {}
 }
